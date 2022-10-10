@@ -30,7 +30,7 @@ If the size of the mailbox is defined then it is a bounded mailbox. When the mai
 
 **Syntax**:-
 ```
-mailbox <mailbox_name> = new(size)
+mailbox <mailbox_name> = new(size);
 ```
 
 **Code snippet**:-
@@ -119,12 +119,17 @@ endmodule:tb
 **Output**:-
 
 
-**Github lab link**:-
+**Github lab link**:-  
 **Github logfile link**:-
 
 #### Unbounded
 
 If the size of the mailbox is not defined then it is a unbounded mailbox.
+
+**Syntax**:-
+```
+mailbox <mailbox_name> = new();
+```
 
 **Code snippet**:-
 ```
@@ -204,7 +209,7 @@ endmodule:tb
 **Output**:-
 
 
-**Github lab link**:-
+**Github lab link**:-  
 **Github logfile link**:-
 
 
@@ -305,7 +310,7 @@ endmodule:tb
 **Output**:-
 
 
-**Github lab link**:-
+**Github lab link**:-  
 **Github logfile link**:-
 
 ## Methods in Mailbox
@@ -323,6 +328,506 @@ endmodule:tb
 
 ### new
 
-Creates a mailbox
+Mailboxes are created by this method.
+
+**Syntax**:-
+```
+mailbox <mailbox_name> = new(size); // creates a bounded mailbox
+
+mailbox <mailbox_name> = new(); // creates an unbounded mailbox
+```
+
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox  m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task check();
+
+      if(m == null)begin:BEGIN_1
+         $display("Mailbox is not created");
+      end:BEGIN_1
+
+      else
+         $display("Mailbox is created");
+
+         for(i=0;i<3;i++)begin:BEGIN_2
+
+            a++;
+            m.put(a);
+            $display("Value of a = %0d",a);
+
+         end:BEGIN_2
+
+    endtask
+
+endclass:A
+
+module  tb();
+
+   A a1;
+   mailbox main = new(3);
+   initial begin:BEGIN_MAIN
+
+      a1= new(main);
+      $display("");
+      $display("");
+      a1.check();
+
+    end:BEGIN_MAIN
+
+endmodule:tb
+```
+
+**Output**:-
 
 
+**Github lab link**:-  
+**Github logfile link**:-
+
+### num
+
+This method returns the no of messages present in a mailbox.
+
+**Syntax**:-
+```
+<mailbox_name>.num();
+```
+
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+  endfunction
+
+  task tra_data();
+
+     for(i =0;i<3;i++)begin:BEGIN_MAIN
+
+        a++;
+        m.put(a);
+        $display("[%0t] Transmitter: value of a = %0d",$time,a);
+        $display(" No of messages in mailbox = %0d",m.num());
+
+      end:BEGIN_MAIN
+
+      $display(".....................................................");
+
+   endtask
+
+endclass:A
+
+module tb();
+
+   A a1;
+   mailbox main = new();
+
+   initial begin:BEGIN_MAIN
+
+      a1 = new(main);
+      repeat(2)
+      begin:BEGIN_1
+
+         a1.tra_data();
+
+    end:BEGIN_1
+
+   end:BEGIN_MAIN
+
+endmodule:tb 
+```
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
+
+### put
+
+This method stores the data into the mailbox.
+
+**Syntax**:-
+```
+<mailbox_name>.put(arguments);
+
+```
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task tra_data();
+
+      for(i =0;i<4;i++)begin:BEGIN_MAIN
+
+         m.put(a);
+         #1 a++;
+         $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+
+      end:BEGIN_MAIN
+
+      $display(".....................................................");
+
+   endtask
+
+endclass:A
+
+class B;
+
+   int a;
+   int i;
+   mailbox m;
+
+  function new(mailbox m2);
+     this.m = m2;
+  endfunction
+
+  task rec_data();
+
+     begin:BEGIN_1
+
+        m.get(a);
+        $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
+
+     end:BEGIN_1
+
+   endtask
+
+endclass:B
+
+module tb();
+
+   A a1;
+   B b1;
+   mailbox main = new(3);
+
+   initial begin:BEGIN_MAIN
+
+      a1 = new(main);
+      b1 = new(main);
+      repeat(2)
+      begin:BEGIN_1
+
+         a1.tra_data();
+         $display("................................................................");
+         b1.rec_data();
+
+      end:BEGIN_1
+
+   end:BEGIN_MAIN
+
+endmodule:tb
+```
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
+
+
+### get
+
+**Syntax**:-
+```
+<mailbox_name>.get(arguments);
+```
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task tra_data();
+
+      for(i =0;i<2;i++)begin:BEGIN_MAIN
+         a++;
+         m.put(a);
+         $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+
+      end:BEGIN_MAIN
+
+      $display("put successful");
+
+   endtask
+
+endclass:A
+
+class B;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m2);
+      this.m = m2;
+   endfunction
+
+   task rec_data();
+
+      for(i =0;i<3;i++)begin:BEGIN_MAIN
+
+         m.get(a);
+         $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
+
+      end:BEGIN_MAIN
+
+      $display("get successful");
+   endtask
+
+endclass:B
+
+module tb();
+
+   A a1;
+   B b1;
+   mailbox main = new(2);
+
+   initial begin:BEGIN_MAIN
+
+      a1 = new(main);
+      b1 = new(main);
+      repeat(2)
+      begin:BEGIN_1
+
+         a1.tra_data();
+         $display("...............................................");
+         b1.rec_data();
+      end:BEGIN_1
+
+   end:BEGIN_MAIN
+
+endmodule:tb
+```
+
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
+
+### try_put
+
+**Syntax**:-
+```
+<mailbox_name>.try_put(arguments);
+```
+
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+  task tra_data();
+
+     for(i =0;i<4;i++)begin:BEGIN_MAIN
+
+        a++;
+        if( m.try_put(a))
+           $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+        else
+           $display("failed while trying to put data=%0d",a);
+
+    end:BEGIN_MAIN
+    $display(".....................................................");
+    
+  endtask
+
+endclass:A
+
+class B;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m2);
+      this.m = m2;
+   endfunction
+
+   task rec_data();
+
+      repeat(3) begin
+         m.get(a);
+         $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
+      end
+
+   endtask
+
+endclass:B
+
+module tb();
+
+   A a1;
+   B b1;
+   mailbox main = new(3);
+
+   initial begin:BEGIN_MAIN
+
+      a1 = new(main);
+      b1 = new(main);
+      repeat(2)
+      begin:BEGIN_1
+
+         a1.tra_data();
+         b1.rec_data();
+
+      end:BEGIN_1
+
+   end:BEGIN_MAIN
+
+endmodule:tb
+```
+
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
+
+### try_get
+**Syntax**:-
+```
+<mailbox_name>.put(arguments);
+```
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task tra_data();
+
+      for(i =0;i<4;i++)begin:BEGIN_MAIN
+
+         a++;
+         m.put(a);
+         $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+
+      end:BEGIN_MAIN
+
+      $display("put successful");
+
+   endtask
+
+endclass:A
+
+class B;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m2);
+      this.m = m2;
+   endfunction
+
+   task rec_data();
+
+      repeat(5)begin:BEGIN_MAIN
+
+         if( m.try_get(a))
+            $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
+
+         else
+            $display("Failed while getting = %0d",a);
+
+      end:BEGIN_MAIN
+
+      $display("get successful");
+
+   endtask
+
+endclass:B
+
+module tb();
+
+   A a1;
+   B b1;
+   mailbox main = new(4);
+
+   initial begin:BEGIN_MAIN
+
+      a1 = new(main);
+      b1 = new(main);
+      repeat(2)
+      begin:BEGIN_1
+
+         a1.tra_data();
+         $display("...............................................");
+         b1.rec_data();
+       end:BEGIN_1
+
+   end:BEGIN_MAIN
+
+endmodule:tb
+```
+
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
+
+### peek
+
+This method copies data from mailbox without removing it from mailbox.
+**Syntax**:-
+```
+<mailbox_name>.peek(arguments);
+```
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
+
+### try_peek
+This method tries to copy data from mailbox without removing it from mailbox.
+**Syntax**:-
+```
+<mailbox_name>.try_peek(arguments);
+```
+**Output**:-
+
+
+**Github lab link**:-  
+**Github logfile link**:-
