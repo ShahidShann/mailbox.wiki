@@ -21,14 +21,19 @@ The generic mailbox can be put or get data of any data type like int, bit, byte,
 
 **Syntax**
 ```
-mailbox <mailbox_name>
+mailbox <mailbox_name>;
 ```
 
 #### Bounded
 
 If the size of the mailbox is defined then it is a bounded mailbox. When the mailbox is full, no further data can be put in the mailbox until an item or data is get from the mailbox.
 
-**Code snippet**:
+**Syntax**:-
+```
+mailbox <mailbox_name> = new(size)
+```
+
+**Code snippet**:-
 ```
 class A;
 
@@ -125,73 +130,199 @@ If the size of the mailbox is not defined then it is a unbounded mailbox.
 ```
 class A;
 
-  int a;
-  int i;
-  mailbox m;
+   int a;
+   int i;
+   mailbox m;
 
-  function new(mailbox m1);
-    this.m = m1;
-  endfunction
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
 
-  task tra_data();
+   task tra_data();
 
-    for(i =0;i<3;i++)begin:BEGIN_MAIN
+      for(i =0;i<3;i++)begin:BEGIN_MAIN
 
-      a++;
-      m.put(a);
-      $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+         a++;
+         m.put(a);
+         $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
 
-    end:BEGIN_MAIN
+      end:BEGIN_MAIN
 
-  endtask
+   endtask
 
 endclass:A
 
 class B;
 
-  int a;
-  int i;
-  mailbox m;
+   int a;
+   int i;
+   mailbox m;
 
-  function new(mailbox m2);
-    this.m = m2;
-  endfunction
+   function new(mailbox m2);
+      this.m = m2;
+   endfunction
 
-  task rec_data();
+   task rec_data();
 
-    begin:BEGIN_MAIN
+      begin:BEGIN_MAIN
 
-      m.get(a);
-      $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
+         m.get(a);
+         $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
 
-    end:BEGIN_MAIN
+      end:BEGIN_MAIN
 
 
-  endtask
+   endtask
 
 endclass:B
 
 
 module tb();
 
-  A a1;
-  B b1;
-  mailbox main = new();
+   A a1;
+   B b1;
+   mailbox main = new();
 
-  initial begin:BEGIN_MAIN
-    a1 = new(main);
-    b1 = new(main);
+   initial begin:BEGIN_MAIN
+      
+      a1 = new(main);
+      b1 = new(main);
+      repeat(2)
+      begin:BEGIN_1
 
-    repeat(2)
-    begin:BEGIN_1
+         a1.tra_data();
+         $display("...............................................");
+         b1.rec_data();
 
-      a1.tra_data();
-      $display("...............................................");
-      b1.rec_data();
+      end:BEGIN_1
 
-    end:BEGIN_1
-
-  end:BEGIN_MAIN
+    end:BEGIN_MAIN
 
 endmodule:tb
+```
+
+**Output**:-
+
+
+**Github lab link**:-
+**Github logfile link**:-
+
+
+### Parameterized Mailbox
+
+The parameterized mailbox can be put or get data of particular data type. The parameterized mailbox is useful when data type needs to be fixed. For differences in data type, a compilation error will occur.
+
+**Syntax**:-
+```
+mailbox #(<type>) <mailbox_name>
+```
+
+**Code snippet**:-
+```
+class A;
+   int i;
+   string country;
+   string place;
+
+   mailbox #(string) m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task tra_data();
+
+      country = "India";
+      place = "Kashmir";
+      m.put(country);
+      m.put(place);
+      $display("Transmitter: Country = %0s , must visit place = %0s",country,place);
+
+      country = "South Africa";
+      place = "Cape Town";
+      m.put(country);
+      m.put(place);
+      $display("Transmitter: Country = %0s , must visit place = %0s",country,place);
+
+      country = "Spain";
+      place = "Barcelona";
+      m.put(country);
+      m.put(place);
+      $display("Transmitter: Country = %0s , must visit place = %0s",country,place);
+
+   endtask
+
+endclass:A
+
+class B;
+
+   string country;
+   string place;
+   mailbox #(string) m;
+
+   function new(mailbox m2);
+      this.m = m2;
+   endfunction
+
+   task rec_data();
+
+       m.get(country);
+       m.get(place);
+       $display("Receiver: Country = %0s , must visit place = %0s",country,place);
+
+        m.get(country);
+        m.get(place);
+        $display("Receiver: Country = %0s , must visit place = %0s",country,place);
+
+        m.get(country);
+        m.get(place);
+        $display("Receiver: Country = %0s , must visit place = %0s",country,place);
+   endtask
+
+endclass:B
+
+module  tb();
+
+   A a1;
+   B b1;
+   int i;
+   mailbox #(string) main = new(6);
+   initial begin:BEGIN_MAIN
+
+      a1= new(main);
+      b1 = new(main);
+      $display("");
+      $display("");
+      a1.tra_data();
+      $display(".......................................................................");
+      b1.rec_data();
+
+   end:BEGIN_MAIN
+
+endmodule:tb
+```
+
+**Output**:-
+
+
+**Github lab link**:-
+**Github logfile link**:-
+
+## Methods in Mailbox
+
+|**S.no**| **Method Name**         | **Description** |
+|:-------|:---------------------- | :-------------|
+|1.|[new(function)]()|Returns mailbox handle. An argument represents bounded mailbox size otherwise, it is an unbounded mailbox.|
+|2.|[num(function)]()|Returns number of messages in the mailbox.|
+|3.|[put(task)]()|Blocking method that stores data in the mailbox.|
+|4.|[get(task)]()|Blocking method to retrieve data from the mailbox.|
+|5.|[try_put(function)]()|The non-blocking method that stores data in the mailbox if it is not full and returns 1 else 0.|
+|6.|[try_get(function)]()|The non-blocking method which returns data if a mailbox is non-empty else returns 0.|
+|7.|[peek(task)]()|Copies data from the mailbox without removing it from a mailbox.|
+|8.|[try_peek(function)]()|Tries to copy data from the mailbox without removing it from a mailbox.|
+
+### new
+
+Creates a mailbox
+
 
