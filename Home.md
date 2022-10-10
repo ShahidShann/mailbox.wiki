@@ -457,7 +457,7 @@ endmodule:tb
 
 ### 3. put
 
-This method stores the data into the mailbox.
+This method stores the data into the mailbox in FIFO order. It will block the process if mailbox is full.  
 
 **Syntax**:-
 ```
@@ -547,6 +547,8 @@ endmodule:tb
 
 ### 4. get
 
+This method can retrieve one message from the mailbox, if mailbox is empty it will block the process.  
+
 **Syntax**:-
 ```
 <mailbox_name>.get(arguments);
@@ -633,6 +635,8 @@ endmodule:tb
 
 ### 5. try_put
 
+This method tries to put the data in a non blocking manner to store a message in the mailbox if not full. If successful returns 1 else 0.   
+
 **Syntax**:-
 ```
 <mailbox_name>.try_put(arguments);
@@ -718,6 +722,9 @@ endmodule:tb
 **Github logfile link**:-
 
 ### 6. try_get
+
+This is a non-blocking method which tries to get one message from the mailbox, returns 0 if mailbox is empty.  
+
 **Syntax**:-
 ```
 <mailbox_name>.put(arguments);
@@ -809,10 +816,88 @@ endmodule:tb
 
 ### 7. peek
 
-This method copies data from mailbox without removing it from mailbox.
+This method copies one message from the mailbox without removing the message from the mailbox queue.      
+
 **Syntax**:-
 ```
 <mailbox_name>.peek(arguments);
+```
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task tra_data();
+
+      for(i=0;i<1;i++)begin:BEGIN_MAIN
+
+         a++;
+         m.put(a);
+         $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+
+      end:BEGIN_MAIN
+
+      $display("put successful");
+      $display("Messages in mailbox = %0d",m.num());
+
+   endtask
+
+endclass:A
+
+class B;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m2);
+      this.m = m2;
+    endfunction
+
+   task rec_data();
+
+      for(i =0;i<2;i++)begin:BEGIN_MAIN
+         m.peek(a);
+         $display("[%0t] Peeking value of a = %0d",$time,a);
+         $display("Peek successful");
+    
+      end:BEGIN_MAIN
+
+      m.get(a);
+      $display("[%0t] 2. Receiver: value of a = %0d",$time,a);
+      $display("get successful");
+      $display("Messages in mailbox = %0d",m.num());
+   endtask
+
+endclass:B
+
+module tb();
+
+   A a1;
+   B b1;
+   mailbox main = new(2);
+
+   initial begin:BEGIN_MAIN
+
+     a1 = new(main);
+     b1 = new(main);
+     a1.tra_data();
+     $display("...............................................");
+     b1.rec_data();
+     $display("...............................................");
+     b1.rec_data();
+     $display("End of program");
+
+   end:BEGIN_MAIN
+
+endmodule:tb
 ```
 **Output**:-
 
@@ -821,10 +906,97 @@ This method copies data from mailbox without removing it from mailbox.
 **Github logfile link**:-
 
 ### 8. try_peek
-This method tries to copy data from mailbox without removing it from mailbox.
+
+This method tries to copy data from mailbox without removing it from mailbox.   
+
 **Syntax**:-
 ```
 <mailbox_name>.try_peek(arguments);
+```
+**Code snippet**:-
+```
+class A;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m1);
+      this.m = m1;
+   endfunction
+
+   task tra_data();
+
+      for(i=0;i<1;i++)begin:BEGIN_MAIN
+
+         a++;
+         m.put(a);
+         $display("[%0t] 1. Transmitter: value of a = %0d",$time,a);
+
+      end:BEGIN_MAIN
+
+      $display("put successful");
+      $display("Messages in mailbox = %0d",m.num());
+
+   endtask
+
+endclass:A
+
+class B;
+
+   int a;
+   int i;
+   mailbox m;
+
+   function new(mailbox m2);
+      this.m = m2;
+   endfunction
+
+   task rec_data();
+
+     for(i =0;i<2;i++)begin:BEGIN_MAIN
+
+        if( m.try_peek(a)) begin:BEGIN_1
+           $display("[%0t] Peeking value of a = %0d",$time,a);
+           $display("Peek successful");
+
+        end:BEGIN_1
+        else
+           begin
+
+              $display("Peek failed as mailbox is empty");
+              return;
+           end
+     end:BEGIN_MAIN
+
+     m.get(a);
+     $display("Receiver: value of a = %0d",a);
+     $display("get successful");
+
+   endtask
+
+endclass:B
+
+module tb();
+
+   A a1;
+   B b1;
+   mailbox main = new(2);
+
+   initial begin:BEGIN_MAIN
+
+      a1 = new(main);
+      b1 = new(main);
+      a1.tra_data();
+      $display("...............................................");
+      b1.rec_data();
+      $display("...............................................");
+      b1.rec_data();
+      $display("End of program");
+
+   end:BEGIN_MAIN
+
+endmodule:tb
 ```
 **Output**:-
 
