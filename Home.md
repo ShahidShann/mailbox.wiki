@@ -326,7 +326,7 @@ endmodule:tb
 |7.|[peek(task)]()|Copies data from the mailbox without removing it from a mailbox.|
 |8.|[try_peek(function)]()|Tries to copy data from the mailbox without removing it from a mailbox.|
 
-### new
+### 1. new
 
 Mailboxes are created by this method.
 
@@ -392,7 +392,7 @@ endmodule:tb
 **Github lab link**:-  
 **Github logfile link**:-
 
-### num
+### 2. num
 
 This method returns the no of messages present in a mailbox.
 
@@ -455,7 +455,7 @@ endmodule:tb
 **Github lab link**:-  
 **Github logfile link**:-
 
-### put
+### 3. put
 
 This method stores the data into the mailbox.
 
@@ -545,7 +545,7 @@ endmodule:tb
 **Github logfile link**:-
 
 
-### get
+### 4. get
 
 **Syntax**:-
 ```
@@ -631,7 +631,7 @@ endmodule:tb
 **Github lab link**:-  
 **Github logfile link**:-
 
-### try_put
+### 5. try_put
 
 **Syntax**:-
 ```
@@ -717,7 +717,7 @@ endmodule:tb
 **Github lab link**:-  
 **Github logfile link**:-
 
-### try_get
+### 6. try_get
 **Syntax**:-
 ```
 <mailbox_name>.put(arguments);
@@ -807,7 +807,7 @@ endmodule:tb
 **Github lab link**:-  
 **Github logfile link**:-
 
-### peek
+### 7. peek
 
 This method copies data from mailbox without removing it from mailbox.
 **Syntax**:-
@@ -820,7 +820,7 @@ This method copies data from mailbox without removing it from mailbox.
 **Github lab link**:-  
 **Github logfile link**:-
 
-### try_peek
+### 8. try_peek
 This method tries to copy data from mailbox without removing it from mailbox.
 **Syntax**:-
 ```
